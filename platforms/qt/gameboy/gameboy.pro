@@ -2,16 +2,33 @@ TEMPLATE = app
 TARGET = QtBoy
 
 CONFIG += c++17 O3
-QT = gui core multimedia
+QT = gui core
 win32:RC_ICONS += QtBoy.ico
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 INCLUDEPATH += ../../../include \
-               ../include \
-               "C:\Program Files\mingw-w64\dev_lib\include\SDL2" # path to SDL2 includes
+               ../include
 
-LIBS += -L"C:\Program Files\mingw-w64\dev_lib\lib" -lmingw32 -lSDL2main -lSDL2 # path to SDL2 libraries
+win32 {
+    INCLUDEPATH += "C:\Program Files\mingw-w64\dev_lib\include\SDL2" # path to SDL2 includes
+    LIBS += -L"C:\Program Files\mingw-w64\dev_lib\lib" -lmingw32 -lSDL2main -lSDL2 # path to SDL2 libraries
+} else {
+    # macOS / Linux: locate SDL2 via pkg-config (e.g. `brew install sdl2 pkg-config`)
+    CONFIG += link_pkgconfig
+    PKGCONFIG += sdl2
+    macx: QMAKE_PKG_CONFIG = $$system(which pkg-config)
+}
+
+macx {
+    # Recent macOS SDKs no longer ship AGL.framework, but Qt 6.6's QtGui.prl still
+    # asks to link it. Qt frameworks already carry their own dependencies, so skip
+    # the transitive .prl link flags.
+    CONFIG -= link_prl
+    QMAKE_LIBS_OPENGL = -framework OpenGL
+    # Silence qmake's warning about building against a newer SDK than Qt was tested with
+    CONFIG += sdk_no_version_check
+}
 
 SOURCES += \
     ../../../src/apu.cpp \
@@ -82,7 +99,6 @@ HEADERS += \
     ../../../include/timer.hpp \
     ../../../include/wave_channel.hpp \
     ../include/breakpoint_window.h \
-    ../include/custom_palette_window.h \
     ../include/debuggerwindow.h \
     ../include/frame_buffer_tab.h \
     ../include/mainwindow.h \

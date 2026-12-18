@@ -6,6 +6,19 @@ A Game Boy and Game Boy Color emulator written in C++ using [Qt 5.13](https://qt
 
 [Install Qt](https://doc.qt.io/qt-5/gettingstarted.html) and load the project file located under platforms/qt/gameboy/gameboy.pro with Qt Creator.
 
+### macOS (command line)
+
+Requires Qt 5 or 6 (Widgets only), plus SDL2 and pkg-config from Homebrew:
+
+```sh
+brew install sdl2 pkg-config
+cd platforms/qt/gameboy
+mkdir -p build && cd build
+qmake ../gameboy.pro      # use the qmake from your Qt install
+make -j8
+open QtBoy.app
+```
+
 ## Controls
 
 Key|Control
