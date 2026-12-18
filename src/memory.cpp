@@ -566,8 +566,9 @@ void Memory::vram_dma_transfer(uint8_t b)
 
 void Memory::general_dma(uint8_t hdma_len)
 {
-    // copy everything all at once
-    for (uint16_t i = 0; i < (hdma_len_ & 0x7f); ++i)
+    // copy everything all at once. HDMA5 bits 0-6 hold (number of 16-byte
+    // blocks - 1), so a value of N transfers N+1 blocks (0x10-0x800 bytes).
+    for (uint16_t i = 0; i <= (hdma_len & 0x7f); ++i)
         dma_copy();
     // ff55 reads 0xff when finished
     hdma_len_ = 0xff;
